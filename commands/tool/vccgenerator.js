@@ -22,7 +22,7 @@ module.exports = {
                 `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
                 `${tools.msg.generateCmdExample(ctx.used, "mastercard")}\n` +
                 tools.msg.generateNotes([
-                    `Ketik ${formatter.inlineCode(`${ctx.used.prefix + ctx.used.command} list`)} untuk melihat daftar.`
+                    `Type ${formatter.inlineCode(`${ctx.used.prefix + ctx.used.command} list`)} to see the list.`
                 ])
             );
 
@@ -38,11 +38,12 @@ module.exports = {
             const result = (await axios.get(apiUrl)).data;
 
             const resultText = result.result.cards.map(card =>
-                `› ${formatter.bold("Nomor Kartu")}: ${card.card_number}\n` +
-                `› ${formatter.bold("Kedaluwarsa")}: ${card.expiration_date}\n` +
-                `› ${formatter.bold("Pemegang Kartu")}: ${card.cardholder_name}\n` +
-                `› ${formatter.bold("CVV")}: ${card.cvv}`
+                `Card Number: ${card.card_number}\n` +
+                `Expiration: ${card.expiration_date}\n` +
+                `Cardholder: ${card.cardholder_name}\n` +
+                `CVV: ${card.cvv}`
             ).join("\n\n");
+            
             await ctx.reply(resultText.trim());
         } catch (error) {
             await tools.cmd.handleError(ctx, error, true);

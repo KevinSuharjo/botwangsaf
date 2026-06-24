@@ -7,7 +7,7 @@ module.exports = {
         if (!input)
             return await ctx.reply(
                 `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
-                tools.msg.generateCmdExample(ctx.used, "rei ayanami")
+                tools.msg.generateCmdExample(ctx.used, "Hay p sv")
             );
 
         try {

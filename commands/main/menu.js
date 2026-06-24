@@ -4,13 +4,8 @@ module.exports = {
     category: "main",
     code: async (ctx) => {
         try {
-            const {
-                cmd
-            } = ctx.bot;
+            const { cmd } = ctx.bot;
             const tag = {
-                "ai-chat": "AI (Chat)",
-                "ai-generate": "AI (Generate)",
-                "ai-misc": "AI (Miscellaneous)",
                 converter: "Converter",
                 downloader: "Downloader",
                 game: "Game",
@@ -40,11 +35,11 @@ module.exports = {
 
             const formatPerms = (perms) => {
                 let format = "";
-                if (perms.coin) format += "ⓒ";
-                if (perms.group) format += "Ⓖ";
-                if (perms.owner) format += "Ⓞ";
-                if (perms.premium) format += "Ⓟ";
-                if (perms.private) format += "ⓟ";
+                if (perms.coin) format += "[Coin]";
+                if (perms.group) format += "[Group]";
+                if (perms.owner) format += "[Owner]";
+                if (perms.premium) format += "[Premium]";
+                if (perms.private) format += "[Private]";
                 return format;
             };
 
@@ -53,96 +48,37 @@ module.exports = {
                 const selectedCats = input === "all" || ctx.used.command === "allmenu" ? Object.keys(tag) : (tag[input] ? [input] : []);
                 const commandsData = getCommands(selectedCats);
 
-                if (Object.keys(commandsData).length === 0) return await ctx.reply(tools.msg.info("Menu tidak ditemukan!"));
-
-                let text = "";
-                for (const [key, list] of Object.entries(commandsData)) {
-                    text += "╭┈┈┈┈┈┈ ♡\n" +
-                        `┊ ✿ — ${formatter.bold(tag[key] || key)}\n`;
-                    list.forEach(c => {
-                        text += `┊ › ${ctx.used.prefix + c.name} ${formatPerms(c.permissions)}\n`;
-                    });
-                    text += "╰┈┈┈┈┈┈\n\n";
+                if (Object.keys(commandsData).length === 0) {
+                    return await ctx.reply("```" + "nekonyaww@nekoserver:~$\nMenu not found!\nnekonyaww@nekoserver:~$" + "```");
                 }
 
-                text += `ⓒ koin | Ⓖ group | Ⓞ owner | Ⓟ premium | ⓟ private`;
+                let text = `nekonyaww@nekoserver:~$./menu.sh ${input || "all"}\n`;
+                for (const [key, list] of Object.entries(commandsData)) {
+                    text += `--- ${tag[key] || key} ---\n`;
+                    list.forEach(c => {
+                        const perms = formatPerms(c.permissions);
+                        text += `- ${ctx.used.prefix + c.name}${perms ? " " + perms : ""}\n`;
+                    });
+                    text += "\n";
+                }
+                text += `nekonyaww@nekoserver:~$`;
 
-                const thumbnailText = input === "all" || ctx.used.command === "allmenu" ? "All Menu" : (input && tag[input] ? tag[input] : "Menu");
-                const thumbnail = await tools.cmd.getJpegThumbnail(tools.api.createUrl("neosoft", "/api/textpro/1141", {
-                    text: thumbnailText
-                }));
-
-                await ctx.reply({
-                    caption: text,
-                    location: {
-                        degreesLatitude: 0,
-                        degreesLongitude: 0,
-                        name: config.bot.name,
-                        address: "Jangan lupa berdonasi agar bot tetap online.",
-                        jpegThumbnail: thumbnail
-                    },
-                    buttons: [{
-                        text: "Hubungi Owner",
-                        id: `${ctx.used.prefix}owner`
-                    }, {
-                        text: "Donasi",
-                        id: `${ctx.used.prefix}donate`
-                    }]
-                });
+                await ctx.reply(`\`\`\`${text.trim()}\`\`\``);
             } else {
-                const userDb = ctx.db.user;
-                const text = `✿ — Halo, @${ctx.getId(ctx.sender.jid)}! Saya adalah bot WhatsApp bernama ${config.bot.name}, dimiliki oleh ${config.owner.name}.\n` +
-                    "\n" +
-                    `› ${formatter.bold("Status")}: ${ctx.sender.isOwner() ? "Owner" : (userDb?.premium ? `Premium (${userDb?.premiumExpiration ? `${tools.msg.convertMsToDuration(userDb.premiumExpiration - Date.now(), ["hari", "jam"])} tersisa` : "Selamanya"})` : "Freemium")}\n` +
-                    `› ${formatter.bold("Level")}: ${userDb?.level || 0} (${userDb?.xp || 0}/100)\n` +
-                    `› ${formatter.bold("Koin")}: ${ctx.sender.isOwner() || userDb?.premium ? "Tak terbatas" : (userDb?.coin || 0)}\n` +
-                    "\n" +
-                    `› ${formatter.bold("Mode")}: ${tools.msg.ucwords(ctx.db.bot?.mode || "public")}\n` +
-                    `› ${formatter.bold("Uptime")}: ${tools.msg.convertMsToDuration(ctx.me.readyAt - Date.now())}\n` +
-                    `› ${formatter.bold("Database")}: ${ctx.db.users.totalEntries} users, ${ctx.db.groups.totalEntries}/${Object.values(await ctx.core.groupFetchAllParticipating()).filter(group => !group.announce && !group.isCommunity && !group.isCommunityAnnounce).map(group => group.id).length} groups\n` +
-                    `› ${formatter.bold("Library")}: @itsreimau/gktw\n` +
-                    "\n" +
-                    `✧ ${formatter.italic("Jangan lupa berdonasi agar bot tetap online.")}`;
+                let text = `nekonyaww@nekoserver:~$./menu.sh\n` +
+                    `Hi! I am a WhatsApp bot named ${config.bot.name}, I am a cat bot Meow~, owned by ${config.owner.name}.\n\n` +
+                    `Use the command \`${ctx.used.prefix + ctx.used.command} all\` to view all menus, or \`${ctx.used.prefix + ctx.used.command} [category_name]\` for a specific category.\n\n` +
+                    `Available Categories:\n`;
 
-                const rows = Object.keys(tag).map(category => ({
-                    title: tag[category],
-                    description: `Klik untuk melihat perintah ${tag[category]}`,
-                    id: `${ctx.used.prefix + ctx.used.command} ${category}`
-                }));
-
-                rows.unshift({
-                    title: "Semua Kategori",
-                    description: "Klik untuk melihat semua perintah sekaligus",
-                    id: `${ctx.used.prefix + ctx.used.command} all`
+                Object.keys(tag).forEach(cat => {
+                    text += `- ${ctx.used.prefix + ctx.used.command} ${cat} (${tag[cat]})\n`;
                 });
+                
+                text += `\nnekonyaww@nekoserver:~$`;
 
                 await ctx.reply({
-                    image: {
-                        url: config.bot.thumbnail
-                    },
-                    caption: text,
-                    mentions: [ctx.sender.jid],
-                    footer: config.msg.footer,
-                    optionText: "Opsi",
-                    optionTitle: "Pilih Opsi",
-                    offerText: config.bot.name,
-                    offerCode: config.system.customPairingCode,
-                    offerUrl: config.bot.groupLink,
-                    offerExpiration: 3600000 + Date.now(),
-                    nativeFlow: [{
-                        text: "Daftar Menu",
-                        sections: [{
-                            title: "Pilih Kategori Menu",
-                            highlight_label: "🌕",
-                            rows
-                        }]
-                    }, {
-                        text: "Hubungi Owner",
-                        id: `${ctx.used.prefix}owner`
-                    }, {
-                        text: "Donasi",
-                        id: `${ctx.used.prefix}donate`
-                    }]
+                    text: `\`\`\`${text}\`\`\``,
+                    mentions: [ctx.sender.jid]
                 });
             }
         } catch (error) {

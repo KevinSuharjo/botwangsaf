@@ -1,6 +1,6 @@
 module.exports = {
     name: "mode",
-    alises: ["m"],
+    aliases: ["m"], // Fixed typo from 'alises' to 'aliases'
     category: "owner",
     permissions: {
         owner: true
@@ -12,9 +12,7 @@ module.exports = {
             return await ctx.reply(
                 `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
                 `${tools.msg.generateCmdExample(ctx.used, "self")}\n` +
-                tools.msg.generateNotes([
-                    `Ketik ${formatter.inlineCode(`${ctx.used.prefix + ctx.used.command} list`)} untuk melihat daftar.`
-                ])
+                `Type ${formatter.inlineCode(`${ctx.used.prefix + ctx.used.command} list`)} to view the available mode list.`
             );
 
         if (input.toLowerCase() === "list") {
@@ -24,21 +22,22 @@ module.exports = {
 
         try {
             const botDb = ctx.db.bot;
+            const targetMode = input.toLowerCase();
 
-            switch (input.toLowerCase()) {
+            switch (targetMode) {
                 case "premium":
                 case "group":
                 case "private":
                 case "public":
                 case "self":
-                    botDb.mode = input.toLowerCase();
-                    botDb.save();
+                    botDb.mode = targetMode;
+                    await botDb.save();
                     break;
                 default:
-                    return await ctx.reply(tools.msg.info(`Mode "${input}" tidak valid!`));
+                    return await ctx.reply(`Mode "${input}" is invalid!`);
             }
 
-            await ctx.reply(tools.msg.info(`Berhasil mengubah mode ke ${input}!`));
+            await ctx.reply(`Successfully changed system mode to ${targetMode}!`);
         } catch (error) {
             await tools.cmd.handleError(ctx, error);
         }

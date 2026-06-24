@@ -6,34 +6,37 @@ module.exports = {
     category: "information",
     code: async (ctx) => {
         try {
-            const speedtestMsg = await ctx.reply(tools.msg.info("Memulai speedtest..."));
+            const cmdText = "speedtest-cli";
+            const loadingMsg = await ctx.reply(`\`\`\`nekonyaww@nekoserver:~$ ${cmdText}\nRetrieving client information...\`\`\``);
 
-            await ctx.editMessage(ctx.id, speedtestMsg.key, tools.msg.info("Mengambil informasi client..."));
             const service = new SpeedTestService();
             await service.fetchClientInfo();
 
-            await ctx.editMessage(ctx.id, speedtestMsg.key, tools.msg.info("Mencari server terbaik..."));
+            await ctx.editMessage(ctx.id, loadingMsg.key, `\`\`\`nekonyaww@nekoserver:~$ ${cmdText}\nFinding the best server...\`\`\``);
             const bestServer = await service.findBestServer();
 
-            await ctx.editMessage(ctx.id, speedtestMsg.key, tools.msg.info("Menguji latency..."));
+            await ctx.editMessage(ctx.id, loadingMsg.key, `\`\`\`nekonyaww@nekoserver:~$ ${cmdText}\nTesting latency...\`\`\``);
             const latencySpeed = (await service.testLatency(bestServer, 5)).latency;
 
-            await ctx.editMessage(ctx.id, speedtestMsg.key, tools.msg.info("Menguji kecepatan download..."));
+            await ctx.editMessage(ctx.id, loadingMsg.key, `\`\`\`nekonyaww@nekoserver:~$ ${cmdText}\nTesting download speed...\`\`\``);
             const downloadSpeed = await service.testDownload(bestServer, null, {
                 threads: 4,
                 duration: 10000
             });
 
-            await ctx.editMessage(ctx.id, speedtestMsg.key, tools.msg.info("Menguji kecepatan upload..."));
+            await ctx.editMessage(ctx.id, loadingMsg.key, `\`\`\`nekonyaww@nekoserver:~$ ${cmdText}\nTesting upload speed...\`\`\``);
             const uploadSpeed = await service.testUpload(bestServer, null, {
                 duration: 10000
             });
 
-            await ctx.editMessage(ctx.id, speedtestMsg.key,
-                `› ${formatter.bold("Latency")}: ${tools.msg.convertMsToDuration(latencySpeed)}\n` +
-                `› ${formatter.bold("Download")}: ${tools.msg.formatSize(downloadSpeed, true)}\n` +
-                `› ${formatter.bold("Upload")}: ${tools.msg.formatSize(uploadSpeed, true)}`
-            );
+            const response = `nekonyaww@nekoserver:~$ ${cmdText}\n` +
+                `Hosted by: ${bestServer.sponsor} (${bestServer.name})\n\n` +
+                `- Latency: ${latencySpeed.toFixed(2)} ms\n` +
+                `- Download: ${tools.msg.formatSize(downloadSpeed, true)}/s\n` +
+                `- Upload: ${tools.msg.formatSize(uploadSpeed, true)}/s\n\n` +
+                `nekonyaww@nekoserver:$`;
+
+            await ctx.editMessage(ctx.id, loadingMsg.key, `\`\`\`${response}\`\`\``);
         } catch (error) {
             await tools.cmd.handleError(ctx, error);
         }

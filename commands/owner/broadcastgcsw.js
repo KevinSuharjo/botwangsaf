@@ -18,10 +18,8 @@ module.exports = {
         if (!input && !type)
             return await ctx.reply(
                 `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
-                `${tools.msg.generateCmdExample(ctx.used, "halo, dunia!")}\n` +
-                tools.msg.generateNotes([
-                    `Gunakan ${formatter.inlineCode("blacklist")} untuk memasukkan grup ke dalam blacklist. (Hanya berfungsi pada grup)`
-                ])
+                `${tools.msg.generateCmdExample(ctx.used, "hello, world!")}\n` +
+                `Note: Use ${formatter.inlineCode("blacklist")} to add/remove the current group from the broadcast blacklist.`
             );
 
         const botDb = ctx.db.bot;
@@ -32,18 +30,21 @@ module.exports = {
             if (groupIndex > -1) {
                 blacklist.splice(groupIndex, 1);
                 botDb.blacklistBroadcast = blacklist;
-                botDb.save();
-                return await ctx.reply(tools.msg.info("Grup ini telah dihapus dari blacklist broadcast"));
+                await botDb.save();
+                return await ctx.reply("This group has been removed from the broadcast blacklist.");
             } else {
                 blacklist.push(ctx.id);
                 botDb.blacklistBroadcast = blacklist;
-                botDb.save();
-                return await ctx.reply(tools.msg.info("Grup ini telah ditambahkan ke blacklist broadcast"));
+                await botDb.save();
+                return await ctx.reply("This group has been added to the broadcast blacklist.");
             }
         }
 
         try {
-            const groupJids = Object.values(await ctx.core.groupFetchAllParticipating()).filter(group => !blacklist.includes(group.id) && !group.announce && !group.isCommunity && !group.isCommunityAnnounce).map(group => group.id);
+            const groupJids = Object.values(await ctx.core.groupFetchAllParticipating())
+                .filter(group => !blacklist.includes(group.id) && !group.announce && !group.isCommunity && !group.isCommunityAnnounce)
+                .map(group => group.id);
+                
             let content;
             if (["image", "video"].includes(type)) {
                 const buffer = await ctx.msg.download() || await ctx.quoted.download();
@@ -56,11 +57,12 @@ module.exports = {
                     text: input
                 };
             }
-            const {
-                delay,
-                duration
-            } = tools.cmd.calculateDelay(groupJids.length);
-            const waitMsg = await ctx.reply(tools.msg.info(`Mengirim siaran ke ${groupJids.length} grup, perkiraan waktu: ${tools.msg.convertMsToDuration(duration)}`));
+            
+            const { delay, duration } = tools.cmd.calculateDelay(groupJids.length);
+            
+            // Mengubah pesan estimasi waktu ke bahasa Inggris murni tanpa tools.msg.info
+            const waitMsg = await ctx.reply(`Sending broadcast to ${groupJids.length} groups. Estimated time: ${tools.msg.convertMsToDuration(duration)}`);
+            
             for (const groupJid of groupJids) {
                 try {
                     await ctx.sendMessage(groupJid, {
@@ -71,7 +73,7 @@ module.exports = {
                 } catch {}
             }
 
-            await ctx.editMessage(ctx.id, waitMsg.key, tools.msg.info(`Berhasil mengirim ke ${groupJids.length} grup.`));
+            await ctx.editMessage(ctx.id, waitMsg.key, `Successfully sent broadcast to ${groupJids.length} groups.`);
         } catch (error) {
             await tools.cmd.handleError(ctx, error);
         }

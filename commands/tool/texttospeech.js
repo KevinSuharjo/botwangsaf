@@ -13,9 +13,9 @@ module.exports = {
         if (!input)
             return await ctx.reply(
                 `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
-                `${tools.msg.generateCmdExample(ctx.used, "id halo, dunia!")}\n` +
+                `${tools.msg.generateCmdExample(ctx.used, "id hai, p sv")}\n` +
                 tools.msg.generateNotes([
-                    "Gunakan kode bahasa 2 huruf, periksa daftar lengkapnya di Google. (contoh: en, id, ja, ar, ko)"
+                    "Use a 2-letter language code, check the full list on Google. (e.g., en, id, ja, ar, ko)"
                 ])
             );
 

@@ -12,9 +12,9 @@ module.exports = {
             return await ctx.reply({
                 text: `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
                     `${tools.msg.generateCmdExample(ctx.used, "@6281234567891 -s")}\n` +
-                    `${tools.msg.generateNotes(["Balas/quote pesan untuk menjadikan pengirim sebagai akun target."])}\n` +
+                    `${tools.msg.generateNotes(["Reply/quote a message to target the sender of that message."])}\n` +
                     tools.msg.generatesFlagInfo({
-                        "-s": "Tetap diam dengan tidak menyiarkan ke akun target"
+                        "-s": "Silent mode, does not notify the target account"
                     }),
                 mentions: ["6281234567891@s.whatsapp.net"]
             });
@@ -22,7 +22,7 @@ module.exports = {
         try {
             const targetDb = ctx.getDb("users", target.jid);
             targetDb.banned = true;
-            targetDb.save();
+            await targetDb.save();
 
             const flag = ctx.flag({
                 silent: {
@@ -32,9 +32,14 @@ module.exports = {
                 }
             });
             const silent = flag?.silent;
-            if (!silent && !config.system.restrict) await ctx.sendMessage(target.jid, tools.msg.info("Anda telah dibanned oleh owner!"));
+            
+            // Mengirim notifikasi ke target dengan teks murni tanpa format miring
+            if (!silent && !config.system.restrict) {
+                await ctx.sendMessage(target.jid, { text: "You have been banned by the owner!" });
+            }
 
-            await ctx.reply(tools.msg.info("Berhasil dibanned!"));
+            // Mengirim respons sukses teks murni biasa agar tegak
+            await ctx.reply("Successfully banned the user!");
         } catch (error) {
             await tools.cmd.handleError(ctx, error);
         }

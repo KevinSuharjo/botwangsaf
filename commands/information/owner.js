@@ -6,17 +6,21 @@ module.exports = {
     category: "information",
     code: async (ctx) => {
         try {
+            // Berikan fallback string jika config.owner.organization tidak diisi
+            const mainOrg = config.owner.organization || "DevOps Engineer";
+
             const owner = new VCardBuilder()
                 .setFullName(config.owner.name)
-                .setOrg(config.owner.organization)
+                .setOrg(mainOrg)
                 .setNumber(config.owner.id)
                 .build();
+
             const coOwners = config.owner.co && Array.isArray(config.owner.co) && config.owner.co.length > 0 ?
                 config.owner.co.filter(co => !co.invisible).map(co => ({
                     displayName: co.name,
                     vcard: new VCardBuilder()
                         .setFullName(co.name)
-                        .setOrg(co.organization || config.owner.organization)
+                        .setOrg(co.organization || mainOrg) // Fallback ke mainOrg jika co.organization kosong
                         .setNumber(co.id)
                         .build()
                 })) : [];

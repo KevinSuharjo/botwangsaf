@@ -17,10 +17,10 @@ module.exports = {
             const result = await ctx.msg.upload() || await ctx.quoted.upload();
 
             await ctx.reply({
-                text: `› ${formatter.bold("URL")}: ${result}`,
-                footer: tools.msg.info("File akan kedaluwarsa setelah 3 jam."),
+                text: `URL: ${result}`,
+                footer: "Files will expire after 3 hours.",
                 nativeFlow: [{
-                    text: "Salin URL",
+                    text: "Copy URL",
                     copy: result
                 }]
             });

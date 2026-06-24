@@ -5,6 +5,7 @@ const { styleText } = require("node:util");
 
 // Fungsi untuk menambahkan warning
 async function handleWarning(ctx, senderJid, senderId, senderLid, groupJid, groupDb) {
+    if (!groupDb) return;
     const maxWarnings = groupDb?.maxwarnings || 3;
     const warnings = groupDb?.warnings || [];
 
@@ -22,18 +23,18 @@ async function handleWarning(ctx, senderJid, senderId, senderLid, groupJid, grou
     groupDb.warnings = warnings;
 
     await ctx.reply({
-        text: tools.msg.info(`Warning ${currentWarnings}/${maxWarnings} untuk @${ctx.getId(senderId)}!`),
+        text: tools.msg.info(`Warning ${currentWarnings}/${maxWarnings} for @${ctx.getId(senderId)}!`),
         mentions: [senderJid]
     });
 
     if (currentWarnings >= maxWarnings) {
         const isBotAdmin = await ctx.group(groupJid, !config.system.selfReply).isBotAdmin();
         if (isBotAdmin) {
-            await ctx.reply(tools.msg.info(`Anda telah menerima ${maxWarnings} warning dan akan dikeluarkan dari grup!`));
+            await ctx.reply(tools.msg.info(`You have received ${maxWarnings} warnings and will be removed from the group!`));
             if (!config.system.restrict) await ctx.group().kick(senderJid);
             groupDb.warnings = warnings.filter(warning => warning.jid !== senderLid);
         } else if (!isBotAdmin) {
-            await ctx.reply(tools.msg.info(`${config.msg.botAdmin} Tidak dapat mengeluarkan Anda yang telah mencapai ${maxWarnings} warning.`));
+            await ctx.reply(tools.msg.info(`${config.msg.botAdmin} Unable to remove you after reaching ${maxWarnings} warnings.`));
         }
     }
 
@@ -85,12 +86,17 @@ module.exports = (bot) => {
             if (botDb?.mode === "private" && isGroup && !isOwner && !senderDb?.premium) return;
             if (botDb?.mode === "self" && !isOwner) return;
 
-            // Pengecekan mute pada grup
-            if (groupDb?.mutebot) return;
-            const muteList = groupDb?.mute || [];
-            groupDb.mute = muteList.filter(mute => !mute.expiration || mute.expiration >= Date.now());
-            if (groupDb.mute.length !== muteList.length) await groupDb.save();
-            if (groupDb.mute.some(mute => mute.jid === ctx.sender.lid)) await ctx.deleteMessage(ctx.id, msg.key);
+            // Pengecekan mute pada grup (Dengan perbaikan safety check groupDb agar tidak null)
+            if (groupDb) {
+                if (groupDb.mutebot) return;
+                const muteList = groupDb.mute || [];
+                groupDb.mute = muteList.filter(mute => !mute.expiration || mute.expiration >= Date.now());
+                if (groupDb.mute.length !== muteList.length) await groupDb.save();
+                if (groupDb.mute.some(mute => mute.jid === ctx.sender.lid)) {
+                    await ctx.deleteMessage(ctx.id, msg.key);
+                    return;
+                }
+            }
 
             // Pengecekan untuk tidak tersedia pada malam hari
             const now = moment().tz(config.system.timeZone);
@@ -100,9 +106,9 @@ module.exports = (bot) => {
             // Did you mean?
             if (isCmd?.didyoumean)
                 await ctx.reply({
-                    text: tools.msg.info(`Apakah maksudmu ${formatter.inlineCode(isCmd.prefix + isCmd.didyoumean)}?`),
+                    text: tools.msg.info(`Did you mean ${formatter.inlineCode(isCmd.prefix + isCmd.didyoumean)}?`),
                     buttons: [{
-                        text: "Ya, benar!",
+                        text: "Yes, correct!",
                         id: `${isCmd.prefix + isCmd.didyoumean} ${isCmd.input}`
                     }]
                 });
@@ -113,7 +119,7 @@ module.exports = (bot) => {
                 const timeElapsed = Date.now() - senderAfk.timestamp;
                 if (timeElapsed > 3000) {
                     const timeago = tools.msg.convertMsToDuration(timeElapsed);
-                    await ctx.reply(tools.msg.info(`Anda telah keluar dari AFK ${senderAfk.reason ? `dengan alasan ${formatter.inlineCode(senderAfk.reason)}` : "tanpa alasan"} selama ${timeago}.`));
+                    await ctx.reply(tools.msg.info(`You are back from AFK ${senderAfk.reason ? `with reason ${formatter.inlineCode(senderAfk.reason)}` : "without reason"} for ${timeago}.`));
                     delete senderDb.afk;
                     senderDb.save();
                 }
@@ -140,22 +146,22 @@ module.exports = (bot) => {
                     for (const afkMention of afkMentions) {
                         const mentionAfk = ctx.getDb("users", afkMention)?.afk || {};
                         if (mentionAfk.reason || mentionAfk.timestamp) {
-                            const timeago = tools.msg.convertMsToDuration(mentionAfk.timestamp - Date.now());
+                            const timeago = tools.msg.convertMsToDuration(Date.now() - mentionAfk.timestamp);
                             await ctx.reply({
-                                text: tools.msg.info(`Jangan ganggu! @${ctx.getId(afkMention)} sedang AFK ${mentionAfk.reason ? `dengan alasan ${formatter.inlineCode(mentionAfk.reason)}` : "tanpa alasan"} selama ${timeago}.`),
+                                text: tools.msg.info(`Do not disturb! @${ctx.getId(afkMention)} is AFK ${mentionAfk.reason ? `with reason ${formatter.inlineCode(mentionAfk.reason)}` : "without reason"} for ${timeago}.`),
                                 mentions: [afkMention]
                             });
                         }
                     }
                 }
 
-                if (!isCmd && !isOwner && !isAdmin) {
+                if (!isCmd && !isOwner && !isAdmin && groupDb) {
                     // Penanganan antimedia
                     for (const type of ["audio", "document", "image", "sticker", "video"]) {
                         if (groupDb?.option?.[`anti${type}`]) {
                             const checkMedia = tools.cmd.checkMedia(messageType, type);
                             if (!!checkMedia) {
-                                await ctx.reply(tools.msg.info(`Jangan kirim ${type}!`));
+                                await ctx.reply(tools.msg.info(`Do not send ${type} files!`));
                                 await ctx.deleteMessage(ctx.id, msg.key);
                                 if (groupAutokick) {
                                     await ctx.group().kick(senderJid);
@@ -170,7 +176,7 @@ module.exports = (bot) => {
                     if (groupDb?.option?.antigcsw) {
                         const checkMedia = msg.message?.groupStatusMessageV2?.contextInfo?.isGroupStatus;
                         if (checkMedia) {
-                            await ctx.reply(tools.msg.info("Jangan bikin SW di grup, gak ada yg peduli!"));
+                            await ctx.reply(tools.msg.info("Do not share status updates inside the group, nobody cares!"));
                             await ctx.deleteMessage(ctx.id, msg.key);
                             if (groupAutokick) {
                                 await ctx.group().kick(senderJid);
@@ -183,7 +189,7 @@ module.exports = (bot) => {
                     // Penanganan antilink
                     if (groupDb?.option?.antilink) {
                         if (msg.body && tools.cmd.isUrl(msg.body)) {
-                            await ctx.reply(tools.msg.info("Jangan kirim link!"));
+                            await ctx.reply(tools.msg.info("Links are not allowed here!"));
                             await ctx.deleteMessage(ctx.id, msg.key);
                             if (groupAutokick) {
                                 await ctx.group().kick(senderJid);
@@ -212,7 +218,7 @@ module.exports = (bot) => {
                         groupDb.spam = spamData;
 
                         if (newCount > 5) {
-                            await ctx.reply(tools.msg.info("Jangan spam, ngelag woy!"));
+                            await ctx.reply(tools.msg.info("Stop spamming, you are crashing the system!"));
                             await ctx.deleteMessage(ctx.id, msg.key);
                             if (groupAutokick) {
                                 await ctx.group().kick(senderJid);
@@ -229,7 +235,7 @@ module.exports = (bot) => {
                     if (groupDb?.option?.antitagsw) {
                         const checkMedia = msg.message?.protocolMessage?.type === 25;
                         if (!!checkMedia) {
-                            await ctx.reply(tools.msg.info("Jangan tag grup di SW, gak ada yg peduli!"));
+                            await ctx.reply(tools.msg.info("Do not tag the group in status updates, nobody cares!"));
                             await ctx.deleteMessage(ctx.id, msg.key);
                             if (groupAutokick) {
                                 await ctx.group().kick(senderJid);
@@ -243,7 +249,7 @@ module.exports = (bot) => {
                     if (groupDb?.option?.antitoxic) {
                         const toxicRegex = /anj(k|g)|ajn?(g|k)|a?njin(g|k)|bajingan|b(a?n)?gsa?t|ko?nto?l|me?me?(k|q)|pe?pe?(k|q)|meki|titi(t|d)|pe?ler|tetek|toket|ngewe|go?blo?k|to?lo?l|idiot|(k|ng)e?nto?(t|d)|jembut|bego|dajj?al|janc(u|o)k|pantek|puki ?(mak)?|kimak|kampang|lonte|col(i|mek?)|pelacur|henceu?t|nigga|fuck|dick|bitch|tits|bastard|asshole|dontol|kontoi|ontol/i;
                         if (msg.body && toxicRegex.test(msg.body)) {
-                            await ctx.reply(tools.msg.info("Jangan toxic!"));
+                            await ctx.reply(tools.msg.info("Profanity or toxic language is prohibited!"));
                             await ctx.deleteMessage(ctx.id, msg.key);
                             if (groupAutokick) {
                                 await ctx.group().kick(senderJid);
@@ -258,8 +264,6 @@ module.exports = (bot) => {
             // Penanganan obrolan pribadi
             if (isPrivate) {
                 if (!isCmd || isCmd?.didyoumean) console.log(styleText("cyan", `Incoming message from: ${senderId}`)); // Log pesan masuk
-
-                // Apa yaa...
             }
         }
     });

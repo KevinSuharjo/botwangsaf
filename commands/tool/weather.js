@@ -11,7 +11,7 @@ module.exports = {
         if (!input)
             return await ctx.reply(
                 `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
-                tools.msg.generateCmdExample(ctx.used, "bogor")
+                tools.msg.generateCmdExample(ctx.used, "london")
             );
 
         try {
@@ -21,14 +21,15 @@ module.exports = {
             const result = (await axios.get(apiUrl)).data.result.forecasts;
 
             const resultText = result.map(res =>
-                `› ${formatter.bold("Waktu")}: ${res.waktu}\n` +
-                `› ${formatter.bold("Cuaca")}: ${res.cuaca}\n` +
-                `› ${formatter.bold("Suhu")}: ${res.suhu}\n` +
-                `› ${formatter.bold("Kelembaban")}: ${res.kelembaban}\n` +
-                `› ${formatter.bold("Kecepatan Angin")}: ${res.kecepatan_angin}\n` +
-                `› ${formatter.bold("Arah Angin")}: ${res.arah_angin}\n` +
-                `› ${formatter.bold("Visibilitas")}: ${res.visibilitas}`
+                `Time: ${res.waktu}\n` +
+                `Weather: ${res.cuaca}\n` +
+                `Temperature: ${res.suhu}\n` +
+                `Humidity: ${res.kelembaban}\n` +
+                `Wind Speed: ${res.kecepatan_angin}\n` +
+                `Wind Direction: ${res.arah_angin}\n` +
+                `Visibility: ${res.visibilitas}`
             ).join("\n\n");
+            
             await ctx.reply(resultText.trim());
         } catch (error) {
             await tools.cmd.handleError(ctx, error, true);

@@ -10,7 +10,7 @@ module.exports = {
                 text: `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
                     `${tools.msg.generateCmdExample(ctx.used, "@6281234567891")}\n` +
                     tools.msg.generateNotes([
-                        "Balas/quote pesan untuk menjadikan pengirim sebagai akun target."
+                        "Reply/quote a message to target the sender of that message."
                     ]),
                 mentions: ["6281234567891@s.whatsapp.net"]
             });
@@ -22,7 +22,7 @@ module.exports = {
                 image: {
                     url: result
                 },
-                caption: `› ${formatter.bold("Akun")}: @${ctx.getId(target.jid)}`,
+                caption: `Account: @${ctx.getId(target.jid)}`,
                 mentions: [target.jid]
             });
         } catch (error) {

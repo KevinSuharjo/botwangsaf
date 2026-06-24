@@ -15,7 +15,7 @@ module.exports = {
                 `${tools.msg.generateInstruction(["send"], ["text"])}\n` +
                 `${tools.msg.generateCmdExample(ctx.used, "en halo, dunia!")}\n` +
                 tools.msg.generateNotes([
-                    "Gunakan kode bahasa 2 huruf, periksa daftar lengkapnya di Google. (contoh: en, id, ja, ar)"
+                    "Use a 2-letter language code, check the full list on Google. (e.g., en, id, ja, ar)"
                 ])
             );
 

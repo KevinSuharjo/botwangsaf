@@ -1,4 +1,5 @@
 const moment = require("moment-timezone");
+const axios = require("axios");
 
 module.exports = {
     name: "iphonequotedchat",
@@ -16,7 +17,8 @@ module.exports = {
                 tools.msg.generateCmdExample(ctx.used, "get in the fucking robot, shinji!")
             );
 
-        if (input.length > 1000) return await ctx.reply(tools.msg.info("Maksimal 1000 karakter!"));
+        // Pesan teks murni tanpa tools.msg.info agar tidak miring dan tanpa simbol
+        if (input.length > 1000) return await ctx.reply("Maximum 1000 characters allowed!");
 
         try {
             const result = tools.api.createUrl("nexray", "/maker/v1/iqc", {

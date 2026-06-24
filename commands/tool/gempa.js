@@ -14,13 +14,13 @@ module.exports = {
                 image: {
                     url: `${bmkgUrl}/DataMKG/TEWS/${result.Shakemap}`
                 },
-                caption: `› ${formatter.bold("Wilayah")}: ${result.Wilayah}\n` +
-                    `› ${formatter.bold("Tanggal")}: ${result.Tanggal}\n` +
-                    `› ${formatter.bold("Potensi")}: ${result.Potensi}\n` +
-                    `› ${formatter.bold("Magnitude")}: ${result.Magnitude}\n` +
-                    `› ${formatter.bold("Kedalaman")}: ${result.Kedalaman}\n` +
-                    `› ${formatter.bold("Koordinat")}: ${result.Coordinates}\n` +
-                    `› ${formatter.bold("Dirasakan")}: ${result.Dirasakan}`
+                caption: `Region: ${result.Wilayah}\n` +
+                    `Date: ${result.Tanggal}\n` +
+                    `Potential: ${result.Potensi}\n` +
+                    `Magnitude: ${result.Magnitude}\n` +
+                    `Depth: ${result.Kedalaman}\n` +
+                    `Coordinates: ${result.Coordinates}\n` +
+                    `Felt: ${result.Dirasakan}`
             });
         } catch (error) {
             await tools.cmd.handleError(ctx, error, true);

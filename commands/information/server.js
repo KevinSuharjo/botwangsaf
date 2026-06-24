@@ -9,30 +9,27 @@ module.exports = {
             const freeMem = os.freemem();
             const usedMem = totalMem - freeMem;
             const cpus = os.cpus();
+            const cmdText = "neofetch --stdout"; // Atau bisa diganti dengan command info lain seperti 'uname -a'
 
-            await ctx.reply(
-                `› ${formatter.bold("OS")}: ${os.type()} (${os.platform()})\n` +
-                `› ${formatter.bold("Arch")}: ${os.arch()}\n` +
-                `› ${formatter.bold("Release")}: ${os.release()}\n` +
-                `› ${formatter.bold("Host")}: ${os.hostname()}\n` +
-                "\n" +
-                `› ${formatter.bold("Memori")}: ${tools.msg.formatSize(usedMem)}\n` +
-                `› ${formatter.bold("Bebas")}: ${tools.msg.formatSize(freeMem)}\n` +
-                `› ${formatter.bold("Total")}: ${tools.msg.formatSize(totalMem)}\n` +
-                "\n" +
-                `› ${formatter.bold("Model CPU")}: ${cpus[0].model}\n` +
-                `› ${formatter.bold("Kecepatan CPU")}: ${cpus[0].speed}\n` +
-                `› ${formatter.bold("Cores CPU")}: ${cpus.length}\n` +
-                `› ${formatter.bold("Muat Rata-Rata")}: ${os.loadavg().map(avg => avg.toFixed(2)).join(", ")}\n` +
-                "\n" +
-                `› ${formatter.bold("Versi NodeJS")}: ${process.version}\n` +
-                `› ${formatter.bold("Jalur Exec")}: ${process.execPath}\n` +
-                `› ${formatter.bold("PID")}: ${process.pid}\n` +
-                "\n" +
-                `› ${formatter.bold("Uptime")}: ${tools.msg.convertMsToDuration(ctx.me.readyAt - Date.now())}\n` +
-                `› ${formatter.bold("Database")}: ${ctx.db.users.totalEntries} users, ${ctx.db.groups.totalEntries}/${Object.values(await ctx.core.groupFetchAllParticipating()).filter(group => !group.announce && !group.isCommunity && !group.isCommunityAnnounce).map(group => group.id).length} groups\n` +
-                `› ${formatter.bold("Library")}: @itsreimau/gktw (Fork of @mengkodingan/ckptw)`
-            );
+            let text = `nekonyaww@nekoserver:~$ ${cmdText}\n` +
+                `- OS: ${os.type()} (${os.platform()})\n` +
+                `- Arch: ${os.arch()}\n` +
+                `- Release: ${os.release()}\n` +
+                `- Hostname: ${os.hostname()}\n\n` +
+                `- Memory Used: ${tools.msg.formatSize(usedMem)}\n` +
+                `- Memory Free: ${tools.msg.formatSize(freeMem)}\n` +
+                `- Memory Total: ${tools.msg.formatSize(totalMem)}\n\n` +
+                `- CPU Model: ${cpus[0].model}\n` +
+                `- CPU Speed: ${cpus[0].speed} MHz\n` +
+                `- CPU Cores: ${cpus.length}\n` +
+                `- Load Average: ${os.loadavg().map(avg => avg.toFixed(2)).join(", ")}\n\n` +
+                `- Node.js Version: ${process.version}\n` +
+                `- Exec Path: ${process.execPath}\n` +
+                `- PID: ${process.pid}\n` +
+                `- Bot Uptime: ${tools.msg.convertMsToDuration(Date.now() - ctx.me.readyAt)}\n\n` +
+                `nekonyaww@nekoserver:$`;
+
+            await ctx.reply(`\`\`\`${text}\`\`\``);
         } catch (error) {
             await tools.cmd.handleError(ctx, error);
         }

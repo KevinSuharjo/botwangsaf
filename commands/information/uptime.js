@@ -3,6 +3,17 @@ module.exports = {
     aliases: ["runtime"],
     category: "information",
     code: async (ctx) => {
-        await ctx.reply(tools.msg.info(`Bot telah aktif selama ${tools.msg.convertMsToDuration(ctx.me.readyAt - Date.now())}.`));
+        try {
+            const cmdText = "uptime -p";
+            const duration = tools.msg.convertMsToDuration(Date.now() - ctx.me.readyAt);
+            
+            let text = `nekonyaww@nekoserver:~$ ${cmdText}\n` +
+                `up ${duration}\n\n` +
+                `nekonyaww@nekoserver:$`;
+
+            await ctx.reply(`\`\`\`${text}\`\`\``);
+        } catch (error) {
+            await tools.cmd.handleError(ctx, error);
+        }
     }
 };

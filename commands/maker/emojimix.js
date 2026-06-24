@@ -21,7 +21,8 @@ module.exports = {
                 emoji1,
                 emoji2
             });
-            const sticker = await new WASF.Sticker(result)
+            
+            let sticker = await new WASF.Sticker(result)
                 .setPack(config.sticker.packname)
                 .setAuthor(config.sticker.author)
                 .setType(WASF.StickerTypes.FULL)
@@ -29,6 +30,22 @@ module.exports = {
                 .setID(ctx.msg.key.id)
                 .setQuality(50)
                 .build();
+
+            // Auto-recompress jika ukuran melebihi batas aman 1MB WhatsApp
+            if (sticker.length > 1024 * 1024) {
+                sticker = await new WASF.Sticker(result)
+                    .setPack(config.sticker.packname)
+                    .setAuthor(config.sticker.author)
+                    .setType(WASF.StickerTypes.FULL)
+                    .setCategories(["🌕"])
+                    .setID(ctx.msg.key.id)
+                    .setQuality(25)
+                    .build();
+            }
+
+            if (sticker.length > 1024 * 1024) {
+                return await ctx.reply("Generated sticker exceeds the 1MB size limit. Please try with different emojis.");
+            }
 
             await ctx.reply({
                 sticker

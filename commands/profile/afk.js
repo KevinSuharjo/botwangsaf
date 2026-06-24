@@ -10,9 +10,10 @@ module.exports = {
                 reason: input,
                 timestamp: Date.now()
             };
-            senderDb.save();
+            await senderDb.save();
 
-            await ctx.reply(tools.msg.info(`Anda akan AFK, ${input ? `dengan alasan ${formatter.inlineCode(input)}` : "tanpa alasan apapun"}`));
+            // Mengubah respons status AFK ke bahasa Inggris murni tanpa tools.msg.info
+            await ctx.reply(`You are now AFK${input ? ` for: ${formatter.inlineCode(input)}` : " without any reason"}.`);
         } catch (error) {
             await tools.cmd.handleError(ctx, error);
         }

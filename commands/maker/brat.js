@@ -15,13 +15,15 @@ module.exports = {
                 tools.msg.generateCmdExample(ctx.used, "get in the fucking robot, shinji!")
             );
 
-        if (input.length > 1000) return await ctx.reply(tools.msg.info("Maksimal 1000 karakter!"));
+        // Teks murni tanpa tools.msg.info agar tidak miring dan tanpa simbol
+        if (input.length > 1000) return await ctx.reply("Maximum 1000 characters allowed!");
 
         try {
             const result = tools.api.createUrl("delirius", "/canvas/brat", {
                 text: input
             });
-            const sticker = await new WASF.Sticker(result)
+            
+            let sticker = await new WASF.Sticker(result)
                 .setPack(config.sticker.packname)
                 .setAuthor(config.sticker.author)
                 .setType(WASF.StickerTypes.FULL)
@@ -29,6 +31,22 @@ module.exports = {
                 .setID(ctx.msg.key.id)
                 .setQuality(50)
                 .build();
+
+            // Auto-recompress jika ukuran stiker brat melebihi batas aman 1MB WhatsApp
+            if (sticker.length > 1024 * 1024) {
+                sticker = await new WASF.Sticker(result)
+                    .setPack(config.sticker.packname)
+                    .setAuthor(config.sticker.author)
+                    .setType(WASF.StickerTypes.FULL)
+                    .setCategories(["🌕"])
+                    .setID(ctx.msg.key.id)
+                    .setQuality(25)
+                    .build();
+            }
+
+            if (sticker.length > 1024 * 1024) {
+                return await ctx.reply("Generated sticker exceeds the 1MB size limit. Please try with shorter text.");
+            }
 
             await ctx.reply({
                 sticker
